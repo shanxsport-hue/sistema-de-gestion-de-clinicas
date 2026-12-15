@@ -1,0 +1,18 @@
+# Sistema de Gestión de Clínicas (SaludPlus)
+
+Aplicación web desarrollada en Python con arquitectura modular (MVC) para la administración y gestión operativa de clínicas y centros médicos, respaldada por una base de datos SQLite (`saludplus.db`).
+
+## Estructura del Proyecto
+
+```text
+sistema de gestion de clinicas/
+├── controllers/       # Lógica de negocio y manejo de rutas/peticiones
+├── forms/             # Definición y validación de formularios web
+├── models/            # Modelos de datos y mapeo de entidades
+├── static/            # Archivos estáticos (CSS, JavaScript, imágenes)
+├── templates/         # Plantillas HTML (vistas renderizadas en servidor)
+├── views/             # Vistas y blueprints de presentación
+├── database.py        # Configuración y conexión a la base de datos SQLite
+├── requirements.txt   # Dependencias del proyecto
+├── run.py             # Punto de entrada principal de la aplicación
+└── saludplus.db       # Base de datos SQLite del sistema
