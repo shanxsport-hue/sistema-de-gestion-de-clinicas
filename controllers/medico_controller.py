@@ -105,6 +105,19 @@ def delete(id):
     flash('Médico eliminado exitosamente', 'success')
     return redirect(url_for('medico.index'))
 
+@medico_bp.route('/activar/<int:id>', methods=['POST', 'GET'])
+@login_required
+def activar(id):
+    if current_user.rol not in ['admin', 'recepcion']:
+        flash('No tienes permisos para esta acción', 'danger')
+        return redirect(url_for('medico.index'))
+
+    medico = Medico.query.get_or_404(id)
+    medico.activo = True
+    db.session.commit()
+    flash('Médico activado exitosamente', 'success')
+    return redirect(url_for('medico.index'))
+
 @medico_bp.route('/desactivar/<int:id>', methods=['POST', 'GET'])
 @login_required
 def desactivar(id):
@@ -113,10 +126,9 @@ def desactivar(id):
         return redirect(url_for('medico.index'))
 
     medico = Medico.query.get_or_404(id)
-    medico.activo = not bool(medico.activo)
+    medico.activo = False
     db.session.commit()
-    estado_texto = 'activado' if medico.activo else 'desactivado'
-    flash(f'Médico {estado_texto} exitosamente', 'success')
+    flash('Médico desactivado exitosamente', 'success')
     return redirect(url_for('medico.index'))
 
 @medico_bp.route('/cancelar-citas/<int:id>', methods=['POST', 'GET'])
