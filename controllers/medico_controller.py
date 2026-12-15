@@ -104,3 +104,27 @@ def delete(id):
     db.session.commit()
     flash('Médico eliminado exitosamente', 'success')
     return redirect(url_for('medico.index'))
+
+@medico_bp.route('/cancelar-citas/<int:id>', methods=['POST', 'GET'])
+@login_required
+def cancelar_citas(id):
+    if current_user.rol not in ['admin', 'recepcion']:
+        flash('No tienes permisos para esta acción', 'danger')
+        return redirect(url_for('medico.index'))
+
+    medico = Medico.query.get_or_404(id)
+
+    try:
+        from models.cita_model import Cita
+        citas_pendientes = Cita.query.filter_by(medico_id=medico.id).filter(
+            Cita.estado.in_(['pendiente', 'programada', 'confirmada'])
+        ).all()
+        for cita in citas_pendientes:
+            cita.estado = 'cancelada'
+        db.session.commit()
+        flash(f'Se cancelaron {len(citas_pendientes)} cita(s) del médico.', 'success')
+    except Exception as exc:
+        db.session.rollback()
+        flash(f'No se pudieron cancelar las citas: {exc}', 'warning')
+
+    return redirect(url_for('medico.index'))
