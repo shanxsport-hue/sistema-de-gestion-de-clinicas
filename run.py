@@ -1,6 +1,7 @@
 from flask import Flask, request, redirect, url_for
 from database import db
 from flask_login import LoginManager
+from sqlalchemy.exc import OperationalError, ProgrammingError
 import os
 
 app = Flask(__name__)
@@ -8,7 +9,7 @@ app = Flask(__name__)
 # Configuración de la base de datos
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///saludplus.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["SECRET_KEY"] = "clave-secreta-muy-segura-aqui"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "clave-secreta-muy-segura-aqui")
 
 # Inicializar la base de datos
 db.init_app(app)
@@ -61,6 +62,10 @@ def inject_active_path():
         return 'active' if request.path == path else ''
     return dict(is_active=is_active)
 
+@app.route("/health")
+def health():
+    return "OK", 200
+
 @app.route("/")
 def home():
     return redirect(url_for('auth.login'))
@@ -69,7 +74,7 @@ def home():
 def create_admin_user():
     from models.usuario_model import Usuario
     from werkzeug.security import generate_password_hash
-    
+
     admin_user = Usuario.query.filter_by(username='admin').first()
     if not admin_user:
         admin_user = Usuario(
@@ -82,9 +87,16 @@ def create_admin_user():
         db.session.commit()
         print("✅ Usuario admin creado: admin / admin123")
 
-if __name__ == "__main__":
+def init_db():
     with app.app_context():
         db.create_all()
-        create_admin_user()
-      
+        try:
+            create_admin_user()
+        except (OperationalError, ProgrammingError) as exc:
+            db.session.rollback()
+            print(f"⚠️ No se pudo inicializar el usuario admin automáticamente: {exc}")
+
+init_db()
+
+if __name__ == "__main__":
     app.run(debug=True)
