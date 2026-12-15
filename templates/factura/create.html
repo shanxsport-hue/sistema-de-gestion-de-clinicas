@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1><i class="fas fa-file-invoice"></i> Crear Factura</h1>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Información de la Factura</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <!-- SIN CSRF TOKEN -->
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="paciente_id" class="form-label">Paciente *</label>
+                                <select class="form-select" id="paciente_id" name="paciente_id" required>
+                                    <option value="">Seleccionar paciente...</option>
+                                    {% for paciente in pacientes %}
+                                    <option value="{{ paciente.id }}">
+                                        {{ paciente.nombre }} {{ paciente.apellido }} ({{ paciente.dni }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="numero_factura" class="form-label">Número de Factura *</label>
+                                <input type="text" class="form-control" id="numero_factura" name="numero_factura" required 
+                                       placeholder="FAC-001-2024">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="fecha_emision" class="form-label">Fecha Emisión *</label>
+                                <input type="datetime-local" class="form-control" id="fecha_emision" name="fecha_emision" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="estado" class="form-label">Estado *</label>
+                                <select class="form-select" id="estado" name="estado" required>
+                                    <option value="pendiente">Pendiente</option>
+                                    <option value="pagada">Pagada</option>
+                                    <option value="cancelada">Cancelada</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="subtotal" class="form-label">Subtotal *</label>
+                                <input type="number" class="form-control" id="subtotal" name="subtotal" step="0.01" required value="0.00">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="impuesto" class="form-label">Impuesto *</label>
+                                <input type="number" class="form-control" id="impuesto" name="impuesto" step="0.01" required value="0.00">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="total" class="form-label">Total *</label>
+                                <input type="number" class="form-control" id="total" name="total" step="0.01" required value="0.00">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="metodo_pago" class="form-label">Método de Pago</label>
+                        <select class="form-select" id="metodo_pago" name="metodo_pago">
+                            <option value="">Seleccionar método...</option>
+                            <option value="efectivo">Efectivo</option>
+                            <option value="tarjeta">Tarjeta</option>
+                            <option value="transferencia">Transferencia</option>
+                        </select>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('factura.index') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Crear Factura
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    // Establecer fecha y hora actual por defecto
+    document.addEventListener('DOMContentLoaded', function() {
+        const now = new Date();
+        
+        // Formatear para datetime-local
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        
+        const formatted = `${year}-${month}-${day}T${hours}:${minutes}`;
+        document.getElementById('fecha_emision').value = formatted;
+        
+        // Generar número de factura automático
+        const randomNum = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+        document.getElementById('numero_factura').value = `FAC-${randomNum}-${year}`;
+        
+        // Calcular total automáticamente
+        function calcularTotal() {
+            const subtotal = parseFloat(document.getElementById('subtotal').value) || 0;
+            const impuesto = parseFloat(document.getElementById('impuesto').value) || 0;
+            const total = subtotal + impuesto;
+            document.getElementById('total').value = total.toFixed(2);
+        }
+        
+        document.getElementById('subtotal').addEventListener('input', calcularTotal);
+        document.getElementById('impuesto').addEventListener('input', calcularTotal);
+    });
+</script>
+{% endblock %}
+{% endblock %}
